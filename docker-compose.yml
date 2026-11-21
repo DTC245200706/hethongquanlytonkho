@@ -1,0 +1,108 @@
+services:
+  postgres-inventory:
+    image: postgres:16-alpine
+    container_name: inventory_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${INVENTORY_DB_NAME:-inventory_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+    ports:
+      - "${INVENTORY_DB_PORT:-5433}:5432"
+    volumes:
+      - inventory_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${INVENTORY_DB_NAME:-inventory_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - inventory-net
+
+  postgres-order:
+    image: postgres:16-alpine
+    container_name: order_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ORDER_DB_NAME:-order_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+    ports:
+      - "${ORDER_DB_PORT:-5434}:5432"
+    volumes:
+      - order_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${ORDER_DB_NAME:-order_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - inventory-net
+
+  inventory-service:
+    build:
+      context: ./src
+      dockerfile: InventoryService/Dockerfile
+    container_name: inventory_service
+    restart: unless-stopped
+    ports:
+      - "${INVENTORY_HTTP_PORT:-5001}:5001"
+      - "${INVENTORY_GRPC_PORT:-5003}:5003"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:5001;http://+:5003"
+      ConnectionStrings__InventoryDb: "Host=postgres-inventory;Port=5432;Database=${INVENTORY_DB_NAME:-inventory_db};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres123}"
+      Kestrel__Endpoints__Http__Url: "http://+:5001"
+      Kestrel__Endpoints__Grpc__Url: "http://+:5003"
+      Kestrel__Endpoints__Grpc__Protocols: "Http2"
+    depends_on:
+      postgres-inventory:
+        condition: service_healthy
+    networks:
+      - inventory-net
+
+  order-service:
+    build:
+      context: ./src
+      dockerfile: OrderService/Dockerfile
+    container_name: order_service
+    restart: unless-stopped
+    ports:
+      - "${ORDER_HTTP_PORT:-5002}:5002"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:5002"
+      ConnectionStrings__OrderDb: "Host=postgres-order;Port=5432;Database=${ORDER_DB_NAME:-order_db};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres123}"
+      GrpcSettings__InventoryServiceUrl: "http://inventory-service:5003"
+    depends_on:
+      postgres-order:
+        condition: service_healthy
+      inventory-service:
+        condition: service_started
+    networks:
+      - inventory-net
+
+  webapp:
+    build:
+      context: ./client/webapp
+      dockerfile: Dockerfile
+      args:
+        VITE_INVENTORY_API_URL: "http://localhost:5001"
+        VITE_ORDER_API_URL: "http://localhost:5002"
+    container_name: inventory_webapp
+    restart: unless-stopped
+    ports:
+      - "${WEBAPP_PORT:-3001}:80"
+    depends_on:
+      - inventory-service
+      - order-service
+    networks:
+      - inventory-net
+
+volumes:
+  inventory_pgdata:
+  order_pgdata:
+
+networks:
+  inventory-net:
+    driver: bridge
