@@ -1,0 +1,51 @@
+## Dotnet
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+*.pidb
+
+## Build output
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+publish/
+artifacts/
+
+## NuGet
+*.nupkg
+*.snupkg
+.nuget/packages/
+packages/
+nuget.config
+
+## EF Migrations (keep generated)
+# !**/Migrations/
+
+## IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Logs
+*.log
+logs/
+
+## node_modules
+node_modules/
+
+## Docker
+.dockerignore
+docker-compose.override.yml
+
+## Env
+.env
+!.env.example
