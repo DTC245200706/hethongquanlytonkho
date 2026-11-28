@@ -29,6 +29,8 @@ export default function CreateOrder() {
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
 
+  const getAvailableQuantity = (product: Product) => product.availableQuantity ?? product.quantityInStock;
+
   useEffect(() => {
     getProducts()
       .then(setProducts)
@@ -40,23 +42,25 @@ export default function CreateOrder() {
 
   const addToCart = () => {
     if (!selectedProductObj) { toast.error('Vui lòng chọn sản phẩm'); return; }
-    if (qty < 1) { toast.error('Số lượng phải ≥ 1'); return; }
-    if (qty > selectedProductObj.quantityInStock) {
-      toast.error(`Chỉ còn ${selectedProductObj.quantityInStock} sản phẩm`);
+    const availableQuantity = getAvailableQuantity(selectedProductObj);
+    if (!Number.isInteger(qty) || qty < 1) { toast.error('Số lượng phải là số nguyên từ 1 trở lên'); return; }
+    const existing = cart.find((item) => item.productId === selectedProductObj.productId);
+    const requestedQuantity = qty + (existing?.quantity ?? 0);
+    if (requestedQuantity > availableQuantity) {
+      toast.error(`Chỉ còn ${availableQuantity} sản phẩm có thể bán`);
       return;
     }
-    const existing = cart.findIndex((c) => c.productId === selectedProductObj.productId);
-    if (existing >= 0) {
-      const updated = [...cart];
-      updated[existing].quantity += qty;
-      setCart(updated);
+    if (existing) {
+      setCart(cart.map((item) => item.productId === selectedProductObj.productId
+        ? { ...item, quantity: requestedQuantity }
+        : item));
     } else {
       setCart([...cart, {
         productId: selectedProductObj.productId,
         productName: selectedProductObj.productName,
         unitPrice: selectedProductObj.unitPrice,
         quantity: qty,
-        availableQuantity: selectedProductObj.quantityInStock,
+        availableQuantity,
       }]);
     }
     setSelectedProduct('');
@@ -75,6 +79,10 @@ export default function CreateOrder() {
     if (!customerName.trim()) { toast.error('Vui lòng nhập tên khách hàng'); return; }
     if (!validateEmail(customerEmail)) { toast.error('Email không hợp lệ'); return; }
     if (cart.length === 0) { toast.error('Vui lòng thêm ít nhất 1 sản phẩm'); return; }
+    if (cart.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > item.availableQuantity)) {
+      toast.error('Vui lòng kiểm tra số lượng sản phẩm trong giỏ hàng');
+      return;
+    }
 
     try {
       setSubmitting(true);
@@ -162,8 +170,8 @@ export default function CreateOrder() {
           >
             <option value="">Chọn sản phẩm...</option>
             {products.map((p) => (
-              <option key={p.productId} value={p.productId}>
-                {p.productName} · {p.productCode} · {formatVND(p.unitPrice)} · Còn: {p.quantityInStock}
+              <option key={p.productId} value={p.productId} disabled={getAvailableQuantity(p) < 1}>
+                {p.productName} · {p.productCode} · {formatVND(p.unitPrice)} · Có thể bán: {getAvailableQuantity(p)}
               </option>
             ))}
           </select>
@@ -213,9 +221,10 @@ export default function CreateOrder() {
                         max={item.availableQuantity}
                         value={item.quantity}
                         onChange={(e) => {
-                          const updated = [...cart];
-                          updated[idx].quantity = Math.max(1, Number(e.target.value));
-                          setCart(updated);
+                          const quantity = Number(e.target.value);
+                          setCart(cart.map((cartItem, cartIndex) => cartIndex === idx
+                            ? { ...cartItem, quantity }
+                            : cartItem));
                         }}
                         className="w-16 px-2 py-1 border border-gray-200 rounded text-sm text-right focus:outline-none focus:ring-1 focus:ring-indigo-300"
                       />
