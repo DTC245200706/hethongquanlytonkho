@@ -1,6 +1,6 @@
 import { inventoryApi } from './index';
 import type { Product, CreateProductRequest, UpdateProductRequest } from '../types/product';
-import type { InventoryItem, StockInRequest, AdjustStockRequest } from '../types/inventory';
+import type { InventoryItem, StockInRequest, AdjustStockRequest, StockTransaction } from '../types/inventory';
 
 // Products
 export const getProducts = async (): Promise<Product[]> => {
@@ -30,6 +30,11 @@ export const deleteProduct = async (id: string): Promise<void> => {
 // Inventory
 export const getInventory = async (): Promise<InventoryItem[]> => {
   const res = await inventoryApi.get<InventoryItem[]>('/inventory');
+  return res.data;
+};
+
+export const getStockTransactions = async (): Promise<StockTransaction[]> => {
+  const res = await inventoryApi.get<StockTransaction[]>('/api/transactions');
   return res.data;
 };
 

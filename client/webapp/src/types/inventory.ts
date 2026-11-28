@@ -8,6 +8,18 @@ export interface InventoryItem {
   lastUpdatedAt: string;
 }
 
+export type StockTransactionKind = 'StockIn' | 'Reserve' | 'Release' | 'Deduct' | 'Adjust';
+
+export interface StockTransaction {
+  transactionId: string;
+  productId: string;
+  transactionType: StockTransactionKind | number;
+  quantity: number;
+  referenceId?: string | null;
+  note?: string | null;
+  createdAt: string;
+}
+
 export interface StockInRequest {
   quantity: number;
   note: string;

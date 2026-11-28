@@ -5,6 +5,8 @@ export interface Product {
   description?: string;
   unitPrice: number;
   quantityInStock: number;
+  quantityReserved?: number;
+  availableQuantity?: number;
   createdAt: string;
   updatedAt: string;
 }
