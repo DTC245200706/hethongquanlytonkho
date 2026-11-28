@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react';
+import { Bell, Menu, Search } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 const pageTitles: Record<string, string> = {
@@ -24,14 +24,26 @@ export default function Header({ onMenuClick }: HeaderProps) {
   const title = getTitle(location.pathname);
 
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200 px-4 py-3 flex items-center gap-4 sticky top-0 z-10">
+    <header className="sticky top-0 z-10 flex h-[76px] items-center gap-4 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl md:px-7 lg:px-9">
       <button
         onClick={onMenuClick}
-        className="md:hidden text-gray-500 hover:text-gray-700 p-1 rounded"
+        aria-label="Mở menu"
+        className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 md:hidden"
       >
         <Menu size={22} />
       </button>
-      <h1 className="text-lg font-semibold text-gray-800">{title}</h1>
+      <h1 className="text-[20px] font-bold tracking-tight text-[#172033]">{title}</h1>
+      <div className="ml-auto flex items-center gap-3">
+        <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-400 sm:flex">
+          <Search size={16} />
+          <span className="w-32 text-xs lg:w-44">Tìm kiếm nhanh...</span>
+        </div>
+        <button aria-label="Thông báo" className="relative rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50">
+          <Bell size={18} />
+          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#7467f2] ring-2 ring-white" />
+        </button>
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eef0ff] text-sm font-bold text-[#5b50d6]">AD</div>
+      </div>
     </header>
   );
 }

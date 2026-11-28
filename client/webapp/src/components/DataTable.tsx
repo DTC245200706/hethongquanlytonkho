@@ -25,13 +25,13 @@ export default function DataTable<T>({ columns, data, keyField, emptyText, empty
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm text-left">
+      <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-b border-gray-100 bg-gray-50">
+          <tr className="border-b border-slate-100 bg-slate-50/70">
             {columns.map((col) => (
               <th
                 key={String(col.key)}
-                className={`px-4 py-3 font-medium text-gray-600 whitespace-nowrap ${col.className || ''}`}
+                className={`px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 whitespace-nowrap ${col.className || ''}`}
               >
                 {col.header}
               </th>

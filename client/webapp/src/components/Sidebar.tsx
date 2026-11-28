@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, Warehouse, ShoppingCart, Menu, X } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { Boxes, LayoutDashboard, Package, Warehouse, ShoppingCart, X } from 'lucide-react';
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
@@ -15,44 +14,40 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
-  const location = useLocation();
-
   return (
     <>
-      {/* Overlay mobile */}
       {open && (
         <div
-          className="fixed inset-0 z-20 bg-black/50 md:hidden"
+          className="fixed inset-0 z-20 bg-slate-950/40 backdrop-blur-sm md:hidden"
           onClick={onClose}
         />
       )}
-
-      {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 z-30 h-full w-64 flex flex-col
-          bg-[#1e1b4b] transition-transform duration-300
+        className={`fixed left-0 top-0 z-30 flex h-full w-[248px] flex-col
+          bg-[#171a2b] transition-transform duration-300
           ${open ? 'translate-x-0' : '-translate-x-full'}
           md:static md:translate-x-0 md:flex`}
       >
-        {/* Logo */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-indigo-800">
-          <div className="flex items-center gap-2">
-            <Warehouse className="text-indigo-400" size={24} />
-            <span className="text-white font-bold text-lg leading-tight">
-              MultiService<br />
-              <span className="text-indigo-400 text-sm font-medium">Inventory</span>
-            </span>
+        <div className="flex h-[76px] items-center justify-between px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7467f2] text-white shadow-lg shadow-indigo-950/30">
+              <Boxes size={21} strokeWidth={2.2} />
+            </div>
+            <div>
+              <p className="text-[15px] font-bold leading-tight text-white">Inventory</p>
+              <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">Management</p>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="md:hidden text-indigo-300 hover:text-white"
+            aria-label="Đóng menu"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white md:hidden"
           >
             <X size={20} />
           </button>
         </div>
-
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <div className="mx-6 h-px bg-white/[0.07]" />
+        <nav className="flex-1 space-y-1.5 px-4 py-5">
           {navItems.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
@@ -60,22 +55,26 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               end={to === '/'}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors duration-150
+                `group flex items-center gap-3 rounded-xl px-3.5 py-3 text-[14px] transition-all duration-200
                 ${isActive
-                  ? 'bg-indigo-700 text-white'
-                  : 'text-indigo-200 hover:bg-indigo-800 hover:text-white'
+                  ? 'bg-[#7467f2] text-white shadow-lg shadow-indigo-950/20'
+                  : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
                 }`
               }
             >
-              <Icon size={20} />
-              <span className="font-medium">{label}</span>
+              <Icon size={19} strokeWidth={1.9} />
+              <span className="font-semibold">{label}</span>
             </NavLink>
           ))}
         </nav>
-
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-indigo-800">
-          <p className="text-indigo-400 text-xs">v1.0.0 · MultiServiceInventory</p>
+        <div className="p-4">
+          <div className="rounded-xl border border-white/[0.07] bg-white/[0.04] px-3.5 py-3">
+            <p className="text-xs font-semibold text-slate-300">Hệ thống kho</p>
+            <div className="mt-2 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,.8)]" />
+              <span className="text-[11px] text-slate-500">Đang hoạt động</span>
+            </div>
+          </div>
         </div>
       </aside>
     </>

@@ -2,18 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --app-accent: #6d5dfc;
+  --app-accent-dark: #4f46e5;
+  --app-text: #172033;
+  --app-muted: #697386;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  background-color: #f8fafc;
+  min-width: 320px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  color: var(--app-text);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(109, 93, 252, 0.055), transparent 28rem),
+    #f5f7fb;
 }
 
 * {
   box-sizing: border-box;
 }
 
-.sidebar-link {
-  @apply flex items-center gap-3 px-4 py-3 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white transition-colors duration-150 cursor-pointer;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #cfd5e2;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .sidebar-link.active {

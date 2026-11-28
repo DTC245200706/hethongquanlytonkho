@@ -1,104 +1,140 @@
-# MULTI-SERVICE INVENTORY MANAGEMENT SYSTEM
-## HỆ THỐNG QUẢN LÝ TỒN KHO ĐA DỊCH VỤ
+<div align="center">
+  <h1>MULTI-SERVICE INVENTORY MANAGEMENT SYSTEM</h1>
+  <h3>HỆ THỐNG QUẢN LÝ TỒN KHO ĐA DỊCH VỤ</h3>
 
-> **Học phần:** Phát triển ứng dụng phân tán  
-> **Đề tài số 13:** Hệ thống quản lý tồn kho đa dịch vụ  
-> **Nền tảng:** .NET 10 | C# | ASP.NET Core Minimal API | gRPC | EF Core | PostgreSQL | Docker & Docker Compose | React 18  
+  <p>
+    <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10" /></a>
+    <a href="https://learn.microsoft.com/dotnet/csharp/"><img src="https://img.shields.io/badge/C%23-13-239120?style=flat-square&logo=csharp&logoColor=white" alt="C# 13" /></a>
+    <a href="https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis"><img src="https://img.shields.io/badge/ASP.NET%20Core-Minimal%20API-1d4ed8?style=flat-square" alt="Minimal API" /></a>
+    <a href="https://grpc.io/"><img src="https://img.shields.io/badge/gRPC-HTTP%2F2-244c5a?style=flat-square&logo=grpc&logoColor=white" alt="gRPC HTTP/2" /></a>
+    <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16" /></a>
+    <a href="https://docs.docker.com/compose/"><img src="https://img.shields.io/badge/Docker-5%20Containers-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" /></a>
+    <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18%20%2B%20Vite-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" /></a>
+    <a href="https://xunit.net/"><img src="https://img.shields.io/badge/Tests-16%20xUnit%20Cases-15803d?style=flat-square" alt="xUnit" /></a>
+  </p>
 
----
-
-## 1. Giới thiệu Đề tài
-
-Trong các hệ thống thương mại điện tử và quản lý chuỗi cung ứng hiện đại, việc quản lý kho hàng và xử lý đơn hàng là hai nghiệp vụ cốt lõi nhưng có chu kỳ thay đổi, tần suất truy cập và yêu cầu tải khác nhau. Nếu gộp chung vào một khối monolithic, khi lượng truy cập đặt hàng tăng đột biến, toàn bộ hệ thống quản lý kho cũng sẽ bị nghẽn và quá tải.
-
-Dự án **MultiServiceInventory** được thiết kế và triển khai nhằm giải quyết bài toán trên bằng cách phân tách hệ thống thành các **Microservices** hoạt động độc lập:
-- **Order Service (Dịch vụ đơn hàng)**: Quản lý vòng đời đơn hàng, xác thực khách hàng và giao tiếp liên dịch vụ.
-- **Inventory Service (Dịch vụ tồn kho)**: Quản lý danh mục sản phẩm, tính toán và bảo vệ số lượng tồn kho theo thời gian thực.
-
-Hai service giao tiếp với nhau qua giao thức **gRPC** hiệu năng cao, sở hữu cơ sở dữ liệu riêng biệt và được đóng gói hoàn chỉnh bằng **Docker**.
-
----
-
-## 2. Mục tiêu Hệ thống
-
-- **Tính độc lập (Loose Coupling)**: Order Service và Inventory Service có thể build, test, triển khai và mở rộng quy mô (scale) hoàn toàn độc lập.
-- **Hiệu năng cao với gRPC**: Giao tiếp liên dịch vụ qua HTTP/2 nhị phân, giảm thiểu tối đa độ trễ so với REST API truyền thống.
-- **Độc lập dữ liệu (Database-per-Service)**: Mỗi service có cơ sở dữ liệu PostgreSQL riêng, không truy cập chéo CSDL.
-- **Tính nhất quán dữ liệu (Data Consistency)**: Áp dụng mô hình giữ hàng (`Reserve`) và trừ hàng (`Commit`), hỗ trợ cơ chế bù trừ (`Compensating Transaction / Release`) khi xảy ra lỗi.
-- **Chống bán vượt tồn (No Over-selling)**: Sử dụng Semaphore kết hợp Database Transaction và Optimistic Concurrency Control, bảo đảm khi nhiều đơn hàng mua cùng lúc không bao giờ bán âm kho.
-- **Trải nghiệm người dùng chuyên nghiệp**: Web Dashboard bằng React + Vite hiện đại, hiển thị biểu đồ, thống kê realtime và thao tác trực quan.
+  <p>
+    <a href="#1-bài-toán--đối-chiếu-mô-hình-kiến-trúc">Bài toán</a> •
+    <a href="#2-kiến-trúc-hệ-thống--quy-hoạch-hạ-tầng">Kiến trúc</a> •
+    <a href="#3-luồng-xử-lý-phân-tán--máy-trạng-thái">Luồng xử lý</a> •
+    <a href="#4-thiết-kế-cơ-sở-dữ-liệu">Database</a> •
+    <a href="#5-các-cơ-chế-kỹ-thuật-phân-tán--chịu-lỗi">Chịu lỗi</a> •
+    <a href="#6-giao-diện-người-dùng-web">Giao diện</a> •
+    <a href="#8-đặc-tả-chi-tiết-restful-api">API</a> •
+    <a href="#9-hướng-dẫn-cài-đặt-kiểm-thử--kịch-bản-demo">Cài đặt & Demo</a>
+  </p>
+</div>
 
 ---
 
-## 3. Công nghệ Sử dụng
-
-| Thành phần | Công nghệ / Thư viện | Ghi chú |
-|---|---|---|
-| **Ngôn ngữ & Nền tảng** | C#, .NET 10 (10.0.403) | Phiên bản LTS/mới nhất |
-| **Backend API** | ASP.NET Core Minimal API | Gọn nhẹ, hiệu năng cao |
-| **Giao tiếp Client $\leftrightarrow$ Backend** | REST API qua HTTP/JSON | Chuẩn RESTful |
-| **Giao tiếp Liên Service** | gRPC (HTTP/2 Protocol Buffers) | `Grpc.AspNetCore`, `Grpc.Net.Client` |
-| **ORM & CSDL** | Entity Framework Core 10, PostgreSQL 16 | `Npgsql.EntityFrameworkCore.PostgreSQL` |
-| **Kiểm thử tự động** | xUnit, Moq | 16 Unit Tests (100% Passed) |
-| **Đóng gói & Điều phối** | Docker, Docker Compose | 5 containers giao tiếp qua Docker Network |
-| **Giao diện Web Client** | React 18, TypeScript, Vite, Tailwind CSS, Recharts, Lucide Icons | Phục vụ người dùng và quản trị viên |
-| **Web Server Reverse Proxy** | Nginx Alpine | Phục vụ Web App trong container |
+> [!NOTE]
+> **Thông tin đồ án:** Bài tập lớn học phần **Phát triển ứng dụng phân tán — Đề tài số 13: Hệ thống quản lý tồn kho đa dịch vụ**.  
+> Tài liệu kiến trúc chi tiết xem tại [docs/architecture.md](./docs/architecture.md), thiết kế CSDL tại [docs/database-design.md](./docs/database-design.md), đặc tả API & gRPC tại [docs/api-documentation.md](./docs/api-documentation.md) & [docs/grpc-documentation.md](./docs/grpc-documentation.md), hướng dẫn triển khai tại [docs/deployment-guide.md](./docs/deployment-guide.md) và kịch bản kiểm thử tại [docs/test-scenarios.md](./docs/test-scenarios.md).
 
 ---
 
-## 4. Kiến trúc Tổng thể
+## Mục lục
 
-Hệ thống tuân thủ mô hình kiến trúc phân tán Microservices với các nguyên tắc:
-1. Client chỉ giao tiếp với Backend qua REST API.
-2. Các service backend giao tiếp nội bộ với nhau qua gRPC.
-3. Không chia sẻ cơ sở dữ liệu giữa các service (Database-per-Service).
-4. Phân chia Clean Architecture (Domain - Application - Infrastructure - Api) trong từng service.
+1. [Bài toán & Đối chiếu mô hình kiến trúc](#1-bài-toán--đối-chiếu-mô-hình-kiến-trúc)
+2. [Kiến trúc hệ thống & Quy hoạch hạ tầng](#2-kiến-trúc-hệ-thống--quy-hoạch-hạ-tầng)
+3. [Luồng xử lý phân tán & Máy trạng thái](#3-luồng-xử-lý-phân-tán--máy-trạng-thái)
+4. [Thiết kế cơ sở dữ liệu](#4-thiết-kế-cơ-sở-dữ-liệu)
+5. [Các cơ chế kỹ thuật phân tán & Chịu lỗi](#5-các-cơ-chế-kỹ-thuật-phân-tán--chịu-lỗi)
+6. [Giao diện người dùng Web](#6-giao-diện-người-dùng-web)
+7. [Cấu trúc thư mục & Biến môi trường](#7-cấu-trúc-thư-mục--biến-môi-trường)
+8. [Đặc tả chi tiết RESTful API](#8-đặc-tả-chi-tiết-restful-api)
+9. [Hướng dẫn cài đặt, Kiểm thử & Kịch bản Demo](#9-hướng-dẫn-cài-đặt-kiểm-thử--kịch-bản-demo)
 
 ---
 
-## 5. Sơ đồ Kiến trúc Microservices
+## 1. Bài toán & Đối chiếu mô hình kiến trúc
+
+Trong các hệ thống thương mại điện tử và quản lý chuỗi cung ứng hiện đại, việc quản lý kho hàng (**Inventory**) và xử lý đơn hàng (**Order**) là hai nghiệp vụ cốt lõi nhưng có chu kỳ thay đổi, tần suất truy cập và yêu cầu chịu tải khác nhau. Nếu gộp chung vào một khối nguyên khối (*Monolithic*), khi lượng truy cập đặt hàng tăng đột biến, toàn bộ hệ thống quản lý kho cũng sẽ bị nghẽn kết nối và quá tải.
+
+Dự án **MultiServiceInventory** phân tách hệ thống thành các **Microservices** độc lập (**Order Service** và **Inventory Service**), giao tiếp nội bộ qua **gRPC (HTTP/2)** hiệu năng cao, sở hữu cơ sở dữ liệu PostgreSQL riêng biệt và được đóng gói hoàn chỉnh bằng **Docker Compose**.
+
+| Tiêu chí kỹ thuật | Mô hình Monolithic truyền thống | Mô hình Microservices + gRPC trong dự án |
+| :--- | :--- | :--- |
+| **Tính độc lập dịch vụ** | Mọi module dùng chung một tiến trình; thay đổi nhỏ phải build và deploy lại toàn bộ. | **Loose Coupling**: `Order Service` và `Inventory Service` build, test, scale hoàn toàn độc lập. |
+| **Giao tiếp liên dịch vụ** | Gọi hàm nội bộ hoặc REST/JSON chậm và tốn băng thông tuần tự hóa. | **gRPC (HTTP/2 Protocol Buffers)**: Truyền tải nhị phân tốc độ cao, hợp đồng chặt chẽ qua `inventory.proto`. |
+| **Độc lập dữ liệu** | Dùng chung 1 CSDL, dễ truy vấn chéo bảng gây khóa lẫn nhau. | **Database-per-Service**: `order_db` (5434) và `inventory_db` (5433) tách biệt hoàn toàn. |
+| **Chống bán vượt tồn (No Over-selling)** | Dễ xảy ra *Race Condition* khi nhiều request đặt hàng cùng đọc tồn kho cùng lúc. | Kết hợp `Semaphore`, **Database Transaction** và **Optimistic Concurrency Control**, không bao giờ âm kho. |
+| **Toàn vẹn giao dịch phân tán** | Dựa vào ACID cục bộ, khó tách rời khi mở rộng nhiều máy chủ. | Mô hình giữ hàng (`Reserve`) — trừ hàng (`Commit`) kèm **Compensating Transaction (`ReleaseReservation`)**. |
+| **Chống trùng lặp (Idempotency)** | Request retry dễ gây trừ kho nhiều lần. | Mọi lệnh `ReserveStock` gắn `IdempotencyKey` bảo đảm retry không trừ kho lần hai. |
+
+---
+
+## 2. Kiến trúc hệ thống & Quy hoạch hạ tầng
 
 ```text
-                                CLIENT / WEB APP (React 18 + Nginx - Port 3000)
-                                                       |
-                            +--------------------------+--------------------------+
-                            |                                                     |
-                 REST API (HTTP:5002)                                  REST API (HTTP:5001)
-                            |                                                     |
-                            v                                                     v
-                     ORDER SERVICE                                        INVENTORY SERVICE
-              (ASP.NET Core Minimal API)                           (ASP.NET Core Minimal API + gRPC)
-                            |                                                     |
-                            |                       gRPC (HTTP/2)                 |
-                            +---------------------------------------------------->|
-                            |                                                     |
-                            v                                                     v
-                        ORDER DB                                             INVENTORY DB
-                  (PostgreSQL - Port 5434)                              (PostgreSQL - Port 5433)
+                        CLIENT / WEB APP (React 18 + Vite + Nginx - Port 3001)
+                                                  |
+                       +--------------------------+--------------------------+
+                       |                                                     |
+            REST API (HTTP:5002)                                  REST API (HTTP:5001)
+                       |                                                     |
+                       v                                                     v
+                ORDER SERVICE                                        INVENTORY SERVICE
+         (ASP.NET Core Minimal API)                           (ASP.NET Core Minimal API + gRPC)
+                       |                                                     |
+                       |                  gRPC (HTTP/2 :5003)                |
+                       +---------------------------------------------------->|
+                       |                                                     |
+                       v                                                     v
+                   ORDER DB                                             INVENTORY DB
+             (PostgreSQL - Port 5434)                              (PostgreSQL - Port 5433)
 ```
 
-### Sơ đồ Luồng Tạo Đơn Hàng (Sequence Diagram)
+### 2.1. Quy hoạch 5 dịch vụ trong `docker-compose.yml`
+
+Toàn bộ các container giao tiếp nội bộ với nhau thông qua tên dịch vụ (*service name*) trên mạng cầu nối riêng `inventory-net`:
+
+| Dịch vụ | Container Name | Cổng Host | Cổng Nội bộ | Vai trò & Địa chỉ truy cập |
+| :--- | :--- | :---: | :---: | :--- |
+| **Web App** | `inventory_webapp` | `3001` | `80` | Giao diện quản trị React 18 + Nginx (`http://localhost:3001`) |
+| **Order Service** | `order_service` | `5002` | `5002` | Minimal API quản lý đơn hàng & gRPC Client (`http://localhost:5002`) |
+| **Inventory Service** | `inventory_service` | `5001` / `5003` | `5001` / `5003` | Minimal API quản lý kho (`:5001`) & gRPC Server HTTP/2 (`:5003`) |
+| **PostgreSQL Inventory** | `inventory_postgres` | `5433` | `5432` | Cơ sở dữ liệu tồn kho `inventory_db` (`postgres` / `postgres123`) |
+| **PostgreSQL Order** | `order_postgres` | `5434` | `5432` | Cơ sở dữ liệu đơn hàng `order_db` (`postgres` / `postgres123`) |
+
+### 2.2. Hợp đồng giao tiếp gRPC (`inventory.proto`)
+
+File Protocol Buffer dùng chung tại `src/Shared/Grpc.Contracts/Protos/inventory.proto`. Dịch vụ `InventoryGrpcService` (Port `5003`) cung cấp **5 RPCs**:
+
+| RPC Method | Request $\rightarrow$ Response | Mục đích sử dụng |
+| :--- | :--- | :--- |
+| `CheckStock` | `CheckStockRequest` $\rightarrow$ `CheckStockResponse` | Kiểm tra xem danh sách mặt hàng có đủ tồn kho khả dụng không (không làm thay đổi kho). |
+| `ReserveStock` | `ReserveStockRequest` $\rightarrow$ `ReserveStockResponse` | Giữ số lượng hàng yêu cầu nguyên tử (atomic transaction + semaphore + `IdempotencyKey`). |
+| `ReleaseReservation` | `ReleaseReservationRequest` $\rightarrow$ `ReleaseReservationResponse` | Giải phóng lượng hàng đã giữ (bù trừ khi lưu đơn hàng vào `order_db` thất bại hoặc hủy đơn). |
+| `CommitReservation` | `CommitReservationRequest` $\rightarrow$ `CommitReservationResponse` | Trừ hàng vĩnh viễn (`QuantityInStock` & `QuantityReserved`) sau khi đơn hàng hoàn tất. |
+| `GetStock` | `GetStockRequest` $\rightarrow$ `GetStockResponse` | Tra cứu nhanh số lượng tồn kho của một sản phẩm cụ thể. |
+
+---
+
+## 3. Luồng xử lý phân tán & Máy trạng thái
+
+### 3.1. Sơ đồ tuần tự xử lý tạo đơn hàng (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as Web Client (Port 3000)
-    participant OrderApi as Order Service (Port 5002)
-    participant OrderDB as Order DB (Port 5434)
-    participant Grpc as Inventory gRPC Server (Port 5003)
-    participant InvDB as Inventory DB (Port 5433)
+    actor Client as Web Client (:3001)
+    participant OrderApi as Order Service (:5002)
+    participant OrderDB as Order DB (:5434)
+    participant Grpc as Inventory gRPC (:5003)
+    participant InvDB as Inventory DB (:5433)
 
     Client->>OrderApi: POST /orders (Khách hàng, Mặt hàng, Số lượng)
-    OrderApi->>OrderApi: Validate dữ liệu đầu vào
+    OrderApi->>OrderApi: Validate dữ liệu đầu vào (Số lượng > 0)
     OrderApi->>OrderDB: Lưu đơn hàng với trạng thái Pending
     OrderApi->>Grpc: ReserveStock (OrderId, IdempotencyKey, Items)
-    
+
     alt Không đủ tồn kho (AvailableQuantity < Số lượng yêu cầu)
         Grpc-->>OrderApi: ReserveStockResponse (Success = false, ErrorCode = "INSUFFICIENT_STOCK")
         OrderApi->>OrderDB: Cập nhật Status = Rejected
         OrderApi-->>Client: Trả về đơn hàng Status = Rejected (Không trừ kho)
     else Đủ tồn kho
-        Grpc->>InvDB: Tăng QuantityReserved, ghi Transaction "Reserve"
+        Grpc->>InvDB: Tăng QuantityReserved, ghi StockTransaction "Reserve"
         Grpc-->>OrderApi: ReserveStockResponse (Success = true, ReservationId)
         OrderApi->>OrderDB: Cập nhật Status = Accepted, lưu chi tiết OrderItems
         alt Lưu Order DB gặp sự cố
@@ -110,71 +146,196 @@ sequenceDiagram
     end
 ```
 
----
+### 3.2. Máy trạng thái vòng đời đơn hàng (`OrderStatus`)
 
-## 6. Vai trò của Order Service
-
-- **Quản lý Vòng đời Đơn hàng**: Tạo đơn, lưu trữ đơn hàng và theo dõi trạng thái (`Pending`, `Accepted`, `Rejected`, `Cancelled`).
-- **Xác thực Đơn hàng**: Kiểm tra thông tin khách hàng, số lượng mua hợp lệ (> 0).
-- **Điều phối Giao dịch Phân tán (Orchestrator)**: Gọi gRPC sang Inventory Service để giữ kho trước khi chấp nhận đơn hàng.
-- **Đảm bảo Tính Toàn vẹn (Saga Compensating Transaction)**: Tự động gửi lệnh `ReleaseReservation` nếu quá trình lưu trữ đơn hàng tại CSDL của mình gặp sự cố.
-- **Cung cấp REST API**: Phục vụ client tra cứu danh sách đơn hàng, chi tiết đơn hàng và các mặt hàng trong đơn.
-
----
-
-## 7. Vai trò của Inventory Service
-
-- **Quản lý Danh mục Sản phẩm**: CRUD sản phẩm, thông tin mã, tên, mô tả, đơn giá.
-- **Quản lý Tồn kho Thời gian thực**:
-  - `QuantityInStock`: Số lượng hàng vật lý thực tế trong kho.
-  - `QuantityReserved`: Số lượng hàng đang được giữ cho các đơn hàng.
-  - `AvailableQuantity = QuantityInStock - QuantityReserved`: Số lượng thực tế có thể bán.
-- **Tiếp nhận & Thực thi gRPC**: Cung cấp gRPC Server phục vụ kiểm tra, giữ hàng, hủy giữ hàng, trừ hàng vĩnh viễn và tra cứu kho.
-- **Ghi vết Biến động Kho (Audit Trail)**: Mọi thao tác nhập hàng, giữ hàng, hoàn hàng, điều chỉnh kho đều được ghi nhận vào bảng `StockTransactions`.
-- **Cung cấp REST API Quản trị**: Nhập hàng (`Stock In`), điều chỉnh kho (`Adjust Stock`), tra cứu kho.
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Pending : POST /orders
+    Pending --> Accepted : gRPC ReserveStock thành công
+    Pending --> Rejected : Hết tồn kho / Lỗi gRPC Timeout
+    Accepted --> Cancelled : Hủy đơn & ReleaseReservation
+    Rejected --> [*]
+    Cancelled --> [*]
+```
 
 ---
 
-## 8. Cách Giao tiếp gRPC
+## 4. Thiết kế cơ sở dữ liệu
 
-- **File Protocol Buffer**: `src/Shared/Grpc.Contracts/Protos/inventory.proto` được dùng chung giữa cả hai dự án.
-- **Kênh truyền dẫn (Channel)**: Sử dụng HTTP/2 cleartext (không TLS) tối ưu cho mạng nội bộ giữa các container trong Docker Network:
-  - Địa chỉ đích: `http://inventory-service:5003`
-- **Thời gian chờ (Timeout/Deadline)**: 30 giây cho mỗi request.
-- **Cơ chế Idempotent**: Mỗi yêu cầu giữ kho kèm theo `IdempotencyKey`. Nếu mạng bị ngắt và Order Service retry, Inventory Service không trừ kho lần hai.
+Hệ thống áp dụng nguyên tắc **Database-per-Service**, tách riêng hai cơ sở dữ liệu PostgreSQL 16 độc lập:
+
+```mermaid
+erDiagram
+    PRODUCTS ||--|| INVENTORY_STOCKS : "có tồn kho"
+    PRODUCTS ||--o{ STOCK_TRANSACTIONS : "phát sinh biến động"
+    PRODUCTS ||--o{ INVENTORY_RESERVATIONS : "được giữ chỗ"
+    ORDERS ||--|{ ORDER_ITEMS : "bao gồm"
+
+    PRODUCTS {
+        uuid ProductId PK
+        varchar ProductCode
+        varchar ProductName
+        decimal UnitPrice
+        text Description
+    }
+
+    INVENTORY_STOCKS {
+        uuid StockId PK
+        uuid ProductId FK
+        int QuantityInStock
+        int QuantityReserved
+        timestamptz LastUpdatedAt
+    }
+
+    STOCK_TRANSACTIONS {
+        uuid TransactionId PK
+        uuid ProductId FK
+        varchar TransactionType
+        int Quantity
+        varchar Note
+        timestamptz CreatedAt
+    }
+
+    INVENTORY_RESERVATIONS {
+        uuid ReservationId PK
+        uuid ProductId FK
+        uuid OrderId
+        int Quantity
+        varchar Status
+        varchar IdempotencyKey
+    }
+
+    ORDERS {
+        uuid OrderId PK
+        varchar OrderCode
+        varchar CustomerName
+        varchar CustomerEmail
+        decimal TotalAmount
+        varchar Status
+        timestamptz CreatedAt
+    }
+
+    ORDER_ITEMS {
+        uuid OrderItemId PK
+        uuid OrderId FK
+        uuid ProductId
+        varchar ProductName
+        decimal UnitPrice
+        int Quantity
+        decimal Subtotal
+    }
+```
+
+- **Inventory Database (`inventory_db`)**:
+  - `Products`: Lưu thông tin danh mục sản phẩm.
+  - `InventoryStocks`: Theo dõi `QuantityInStock` (tồn vật lý), `QuantityReserved` (đang giữ cho đơn) và tính toán `AvailableQuantity = QuantityInStock - QuantityReserved`.
+  - `StockTransactions`: Ghi vết toàn bộ biến động kho (`StockIn`, `Reserve`, `Release`, `Commit`, `Adjust`).
+  - `InventoryReservations`: Lưu thông tin các đợt giữ hàng kèm `IdempotencyKey`.
+- **Order Database (`order_db`)**:
+  - `Orders`: Lưu đơn hàng tổng quát và trạng thái xử lý.
+  - `OrderItems`: Chi tiết từng mặt hàng thuộc đơn hàng.
+
+*Chi tiết schema và chỉ mục xem thêm tại [docs/database-design.md](./docs/database-design.md).*
 
 ---
 
-## 9. Thiết kế Database
+## 5. Các cơ chế kỹ thuật phân tán & Chịu lỗi
 
-### 9.1. Inventory Database (`inventory_db`)
-- `Products`: Lưu thông tin sản phẩm (`ProductId`, `ProductCode`, `ProductName`, `UnitPrice`...).
-- `InventoryStocks`: Lưu thông tin kho (`StockId`, `ProductId`, `QuantityInStock`, `QuantityReserved`, `LastUpdatedAt`).
-- `StockTransactions`: Lịch sử biến động kho (`TransactionId`, `ProductId`, `TransactionType`, `Quantity`, `Note`...).
-- `InventoryReservations`: Thông tin các đợt giữ hàng (`ReservationId`, `ProductId`, `OrderId`, `Quantity`, `Status`, `IdempotencyKey`...).
-
-### 9.2. Order Database (`order_db`)
-- `Orders`: Lưu đơn hàng tổng quát (`OrderId`, `OrderCode`, `CustomerName`, `CustomerEmail`, `TotalAmount`, `Status`...).
-- `OrderItems`: Chi tiết từng mặt hàng trong đơn (`OrderItemId`, `OrderId`, `ProductId`, `ProductName`, `UnitPrice`, `Quantity`, `Subtotal`).
-
-*Chi tiết thiết kế bảng và chỉ mục xem tại [docs/database-design.md](docs/database-design.md).*
+1. **Clean Architecture trong từng Microservice:**  
+   Cả `InventoryService` và `OrderService` đều được tổ chức rõ ràng theo 4 tầng: `Domain` $\rightarrow$ `Application` $\rightarrow$ `Infrastructure` $\rightarrow$ `Api`.
+2. **Chống bán vượt tồn (No Over-selling):**  
+   Sử dụng `Semaphore` kết hợp **Database Transaction** và **Optimistic Concurrency Control** tại `InventoryService` để bảo đảm khi nhiều đơn hàng đặt cùng lúc không bao giờ làm âm `AvailableQuantity`.
+3. **Cơ chế Idempotent gRPC:**  
+   Mỗi yêu cầu `ReserveStock` gửi kèm `IdempotencyKey`. Nếu mạng bị ngắt và `OrderService` gửi lại yêu cầu, `InventoryService` nhận diện khóa trùng và trả về kết quả cũ, không trừ kho lần hai.
+4. **Saga Compensating Transaction (`ReleaseReservation`):**  
+   Nếu `InventoryService` đã giữ hàng thành công nhưng `OrderService` gặp sự cố khi lưu vào `order_db`, `OrderService` tự động phát lệnh gRPC `ReleaseReservation` để hoàn trả lượng hàng đã giữ.
+5. **Kênh truyền dẫn HTTP/2 Cleartext & Deadline:**  
+   Giao tiếp nội bộ trong Docker Network qua `http://inventory-service:5003` (HTTP/2 không TLS) với **Timeout/Deadline 30 giây**; khi `inventory-service` ngừng hoạt động, `OrderService` bắt lỗi timeout và chuyển đơn sang `Rejected` an toàn mà không crash.
 
 ---
 
-## 10. Danh sách REST API
+## 6. Giao diện người dùng Web
 
-### Order API (Port 5002)
-| Phương thức | Đường dẫn | Chức năng |
-|---|---|---|
+Giao diện Web Client được xây dựng với **React 18, TypeScript, Vite, Tailwind CSS, Recharts và Lucide Icons**, phục vụ qua Nginx tại `http://localhost:3001`:
+
+- **Dashboard Tổng quan:** Hiển thị chỉ số tổng sản phẩm, tổng đơn hàng, lượng hàng đang giữ chỗ, biểu đồ trực quan và danh sách hoạt động gần đây.
+- **Quản lý Sản phẩm & Tồn kho:** Thêm/sửa/xóa sản phẩm, nhập kho (`Stock In`), điều chỉnh tồn kho (`Adjust Stock`) và theo dõi lịch sử 100 biến động kho gần nhất.
+- **Tạo & Theo dõi Đơn hàng:** Tạo đơn hàng đa mặt hàng, kiểm tra tự động phản hồi `Accepted` / `Rejected` từ luồng gRPC và xem chi tiết từng `OrderItem`.
+
+---
+
+## 7. Cấu trúc thư mục & Biến môi trường
+
+### 7.1. Cây thư mục dự án
+
+```text
+MultiServiceInventory/
+├── client/
+│   └── webapp/                             # Giao diện Web (React 18 + TypeScript + Vite + Tailwind)
+│       ├── src/                            # api/, components/, pages/, types/
+│       └── Dockerfile                      # Multi-stage build phục vụ qua Nginx
+├── docs/                                   # Tài liệu phân tích & hướng dẫn chi tiết
+│   ├── api-documentation.md
+│   ├── architecture.md
+│   ├── database-design.md
+│   ├── deployment-guide.md
+│   ├── grpc-documentation.md
+│   └── test-scenarios.md
+├── src/
+│   ├── Shared/Grpc.Contracts/
+│   │   └── Protos/inventory.proto          # Hợp đồng gRPC dùng chung giữa 2 service
+│   ├── InventoryService/
+│   │   ├── Inventory.Domain/               # Thực thể Product, InventoryStock, StockTransaction, Reservation
+│   │   ├── Inventory.Application/
+│   │   ├── Inventory.Infrastructure/       # InventoryDbContext (EF Core + PostgreSQL)
+│   │   ├── Inventory.Api/                  # Minimal API (:5001) & InventoryGrpcServiceImpl (:5003)
+│   │   └── Dockerfile
+│   └── OrderService/
+│       ├── Order.Domain/                   # Thực thể Order, OrderItem
+│       ├── Order.Application/              # OrderService, OrderDtos, InventoryGrpcClient
+│       ├── Order.Infrastructure/           # OrderDbContext, OrderRepository
+│       ├── Order.Api/                      # Minimal API (:5002)
+│       └── Dockerfile
+├── tests/
+│   ├── InventoryService.Tests/             # 11 Unit Tests nghiệp vụ tồn kho (xUnit + Moq)
+│   ├── OrderService.Tests/                 # 5 Unit Tests nghiệp vụ đơn hàng & gRPC client
+│   └── IntegrationTests/
+├── .env.example                            # Mẫu biến môi trường cấu hình
+├── docker-compose.yml                      # Điều phối trọn gói 5 containers & volumes
+└── MultiServiceInventory.sln               # Tệp Solution .NET 10
+```
+
+### 7.2. Danh mục biến môi trường cấu hình (`.env`)
+
+| Biến môi trường | Giá trị mặc định (`.env.example`) | Ý nghĩa |
+| :--- | :--- | :--- |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | `postgres` / `postgres123` | Tài khoản quản trị cơ sở dữ liệu PostgreSQL 16. |
+| `INVENTORY_DB_NAME` / `ORDER_DB_NAME` | `inventory_db` / `order_db` | Tên 2 cơ sở dữ liệu tách biệt của 2 service. |
+| `INVENTORY_DB_PORT` / `ORDER_DB_PORT` | `5433` / `5434` | Cổng ánh xạ PostgreSQL ra máy host. |
+| `INVENTORY_HTTP_PORT` / `INVENTORY_GRPC_PORT` | `5001` / `5003` | Cổng REST API và gRPC HTTP/2 của `InventoryService`. |
+| `ORDER_HTTP_PORT` | `5002` | Cổng REST API của `OrderService`. |
+| `WEBAPP_PORT` | `3001` | Cổng truy cập giao diện Web Client trên máy host. |
+| `VITE_INVENTORY_API_URL` / `VITE_ORDER_API_URL` | `http://localhost:5001` / `http://localhost:5002` | Địa chỉ API backend mà Web Client gọi tới. |
+
+---
+
+## 8. Đặc tả chi tiết RESTful API
+
+### 8.1. Order Service API (Port `5002`)
+
+| Phương thức | Endpoint | Chức năng |
+| :---: | :--- | :--- |
 | `POST` | `/orders` hoặc `/api/orders` | Tạo đơn hàng mới (xác thực và gọi gRPC giữ kho) |
 | `GET` | `/orders` hoặc `/api/orders` | Lấy danh sách toàn bộ đơn hàng |
 | `GET` | `/orders/{id}` hoặc `/api/orders/{id}` | Lấy thông tin chi tiết một đơn hàng |
 | `GET` | `/orders/{id}/items` hoặc `/api/orders/{id}/items` | Lấy danh sách sản phẩm trong đơn hàng |
 | `GET` | `/health` | Kiểm tra tình trạng hoạt động (Health Check) |
 
-### Inventory API (Port 5001)
-| Phương thức | Đường dẫn | Chức năng |
-|---|---|---|
+### 8.2. Inventory Service API (Port `5001`)
+
+| Phương thức | Endpoint | Chức năng |
+| :---: | :--- | :--- |
 | `GET` | `/products` hoặc `/api/products` | Lấy danh sách sản phẩm và tồn kho |
 | `GET` | `/products/{id}` hoặc `/api/products/{id}` | Lấy chi tiết một sản phẩm |
 | `POST` | `/products` hoặc `/api/products` | Thêm mới sản phẩm kèm tồn kho ban đầu |
@@ -182,117 +343,15 @@ sequenceDiagram
 | `DELETE` | `/products/{id}` hoặc `/api/products/{id}` | Xóa sản phẩm |
 | `GET` | `/inventory` hoặc `/api/inventory` | Lấy danh sách tồn kho toàn bộ sản phẩm |
 | `GET` | `/inventory/{productId}` hoặc `/api/inventory/{productId}` | Lấy chi tiết tồn kho của một sản phẩm |
-| `POST` | `/inventory/{productId}/stock-in` | Nhập thêm hàng vào kho (Stock In) |
-| `PUT` | `/inventory/{productId}/adjust` | Điều chỉnh số lượng tồn kho (Adjust Stock) |
+| `POST` | `/inventory/{productId}/stock-in` | Nhập thêm hàng vào kho (`Stock In`) |
+| `PUT` | `/inventory/{productId}/adjust` | Điều chỉnh số lượng tồn kho (`Adjust Stock`) |
 | `GET` | `/api/transactions` | Xem lịch sử 100 giao dịch kho gần nhất |
 | `GET` | `/health` | Kiểm tra tình trạng hoạt động (Health Check) |
 
-*Chi tiết đặc tả Request/Response JSON xem tại [docs/api-documentation.md](docs/api-documentation.md).*
+<details>
+<summary><b>Xem ví dụ lệnh gọi API mẫu (cURL)</b></summary>
 
----
-
-## 11. Các RPC gRPC
-
-Dịch vụ `InventoryGrpcService` (Port 5003) cung cấp 5 RPCs:
-1. `CheckStock(CheckStockRequest)` $\rightarrow$ `CheckStockResponse`: Kiểm tra xem các mặt hàng có đủ hàng không mà không làm thay đổi kho.
-2. `ReserveStock(ReserveStockRequest)` $\rightarrow$ `ReserveStockResponse`: Giữ số lượng hàng yêu cầu theo cách nguyên tử (atomic transaction + semaphore).
-3. `ReleaseReservation(ReleaseReservationRequest)` $\rightarrow$ `ReleaseReservationResponse`: Giải phóng lượng hàng đã giữ (bù trừ khi lưu đơn thất bại).
-4. `CommitReservation(CommitReservationRequest)` $\rightarrow$ `CommitReservationResponse`: Trừ hàng vĩnh viễn sau khi đơn hàng hoàn tất.
-5. `GetStock(GetStockRequest)` $\rightarrow$ `GetStockResponse`: Tra cứu số lượng tồn của 1 sản phẩm.
-
-*Chi tiết protobuf và cơ chế lỗi xem tại [docs/grpc-documentation.md](docs/grpc-documentation.md).*
-
----
-
-## 12. Hướng dẫn Cấu hình
-
-Tất cả cấu hình được quản lý tập trung thông qua file `.env` tại thư mục gốc:
-
-```env
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres123
-INVENTORY_DB_NAME=inventory_db
-ORDER_DB_NAME=order_db
-
-INVENTORY_DB_PORT=5433
-ORDER_DB_PORT=5434
-INVENTORY_HTTP_PORT=5001
-INVENTORY_GRPC_PORT=5003
-ORDER_HTTP_PORT=5002
-WEBAPP_PORT=3000
-
-VITE_INVENTORY_API_URL=http://localhost:5001
-VITE_ORDER_API_URL=http://localhost:5002
-```
-
----
-
-## 13. Hướng dẫn Chạy bằng Docker Compose
-
-Khởi động toàn bộ 5 containers chỉ với **một dòng lệnh**:
-
-```bash
-cd d:\BaiTapLonUDPTPT\MultiServiceInventory
-docker compose up --build
-```
-*(Hoặc `docker-compose up --build` nếu dùng compose v1)*
-
-Sau khi khởi động xong:
-- **Giao diện Web App**: Mở trình duyệt tại [http://localhost:3000](http://localhost:3000)
-- **Kiểm tra API Order Service**: [http://localhost:5002/orders](http://localhost:5002/orders)
-- **Kiểm tra API Inventory Service**: [http://localhost:5001/products](http://localhost:5001/products)
-
-Để tắt hệ thống:
-```bash
-docker compose down
-```
-
----
-
-## 14. Hướng dẫn Chạy Từng Service Độc lập (Local)
-
-### 14.1. Khởi động 2 cơ sở dữ liệu PostgreSQL
-```bash
-docker run -d --name local-inv-db -p 5433:5432 -e POSTGRES_DB=inventory_db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres123 postgres:16-alpine
-docker run -d --name local-ord-db -p 5434:5432 -e POSTGRES_DB=order_db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres123 postgres:16-alpine
-```
-
-### 14.2. Chạy Inventory Service (Terminal 1)
-```bash
-cd d:\BaiTapLonUDPTPT\MultiServiceInventory\src\InventoryService\Inventory.Api
-dotnet run
-```
-
-### 14.3. Chạy Order Service (Terminal 2)
-```bash
-cd d:\BaiTapLonUDPTPT\MultiServiceInventory\src\OrderService\Order.Api
-dotnet run
-```
-
-### 14.4. Chạy Web Client (Terminal 3)
-```bash
-cd d:\BaiTapLonUDPTPT\MultiServiceInventory\client\webapp
-npm run dev
-```
-
----
-
-## 15. Hướng dẫn Kiểm thử API
-
-### Kiểm thử tự động (Unit Tests)
-Hệ thống tích hợp 16 bài kiểm thử xUnit bao phủ nghiệp vụ tồn kho và xử lý đơn hàng:
-```bash
-cd d:\BaiTapLonUDPTPT\MultiServiceInventory
-dotnet test
-```
-**Kết quả thực tế:**
-```text
-Passed!  - Failed: 0, Passed: 11, Skipped: 0, Total: 11 - InventoryService.Tests.dll
-Passed!  - Failed: 0, Passed:  5, Skipped: 0, Total:  5 - OrderService.Tests.dll
-Total: 16 Passed, 0 Failed (100% Pass)
-```
-
-### Kiểm thử bằng cURL
+<br/>
 
 **1. Tạo đơn hàng thành công:**
 ```bash
@@ -312,7 +371,7 @@ curl -X POST http://localhost:5002/orders \
   }'
 ```
 
-**2. Tạo đơn hàng khi không đủ hàng (Bị từ chối):**
+**2. Tạo đơn hàng khi không đủ hàng (Bị từ chối `Rejected`):**
 ```bash
 curl -X POST http://localhost:5002/orders \
   -H "Content-Type: application/json" \
@@ -330,24 +389,72 @@ curl -X POST http://localhost:5002/orders \
   }'
 ```
 
----
-
-## 16. Các Kịch bản Demo
-
-Xem chi tiết hướng dẫn thực hành 7 kịch bản demo tại [docs/test-scenarios.md](docs/test-scenarios.md):
-1. **Demo 1**: Tạo đơn hàng thành công khi đủ tồn kho $\rightarrow$ Status `Accepted`.
-2. **Demo 2**: Tạo đơn hàng thất bại khi vượt quá số lượng có thể bán $\rightarrow$ Status `Rejected`, kho không bị trừ.
-3. **Demo 3**: Nhiều đơn hàng mua đồng thời cùng 1 sản phẩm $\rightarrow$ Hệ thống chặn bán vượt tồn an toàn.
-4. **Demo 4**: Tắt `inventory-service` $\rightarrow$ Order Service bắt lỗi gRPC timeout, trả về đơn `Rejected` an toàn mà không crash.
-5. **Demo 5**: Tra cứu đơn hàng và các mặt hàng trong đơn.
-6. **Demo 6**: Quản lý kho, nhập hàng (`Stock In`), điều chỉnh kho (`Adjust Stock`).
-7. **Demo 7**: Gửi trùng lặp request với cùng `IdempotencyKey` $\rightarrow$ Không bị trừ kho 2 lần.
+</details>
 
 ---
 
-## 17. Hướng Phát triển Mở rộng
+## 9. Hướng dẫn cài đặt, Kiểm thử & Kịch bản Demo
 
-- **Message Broker (RabbitMQ / Apache Kafka)**: Chuyển đổi mô hình cập nhật trạng thái đơn hàng sang Event-Driven Architecture (sử dụng sự kiện `OrderPlacedEvent`, `StockDeductedEvent`).
-- **Distributed Tracing (OpenTelemetry + Jaeger)**: Theo dõi request qua Correlation ID xuyên suốt từ Web Client $\rightarrow$ Order API $\rightarrow$ gRPC $\rightarrow$ Inventory API.
-- **API Gateway (YARP / Ocelot)**: Cung cấp một điểm vào duy nhất (Single Entry Point) cho toàn bộ backend, hỗ trợ Authentication (JWT) và Rate Limiting.
-- **Tích hợp Cổng thanh toán**: Kết nối VNPay, MoMo, ZaloPay trong bước hoàn tất đơn hàng.
+### 9.1. Khởi chạy hệ thống
+
+#### Phương án A: Khởi chạy tự động bằng Docker Compose (Khuyến nghị)
+
+```bash
+git clone https://github.com/DTC245200706/hethongquanlytonkho.git
+cd hethongquanlytonkho
+docker compose up -d --build
+```
+
+Sau khi khởi động xong:
+- **Giao diện Web App:** [http://localhost:3001](http://localhost:3001)
+- **Order Service API:** [http://localhost:5002/orders](http://localhost:5002/orders)
+- **Inventory Service API:** [http://localhost:5001/products](http://localhost:5001/products)
+
+Dừng toàn bộ hệ thống:
+```bash
+docker compose down
+```
+
+#### Phương án B: Chạy trực tiếp từng service (Local)
+
+```bash
+# 1. Khởi động 2 cơ sở dữ liệu PostgreSQL 16
+docker run -d --name local-inv-db -p 5433:5432 -e POSTGRES_DB=inventory_db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres123 postgres:16-alpine
+docker run -d --name local-ord-db -p 5434:5432 -e POSTGRES_DB=order_db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres123 postgres:16-alpine
+
+# 2. Mở các cửa sổ Terminal độc lập để chạy từng dịch vụ
+dotnet run --project src/InventoryService/Inventory.Api
+dotnet run --project src/OrderService/Order.Api
+
+# 3. Chạy Web Client
+cd client/webapp && npm install && npm run dev
+```
+
+### 9.2. Thực thi bộ kiểm thử tự động (`xUnit`)
+
+```bash
+dotnet test
+```
+
+```text
+Passed!  - Failed: 0, Passed: 11, Skipped: 0, Total: 11 - InventoryService.Tests.dll
+Passed!  - Failed: 0, Passed:  5, Skipped: 0, Total:  5 - OrderService.Tests.dll
+Total: 16 Passed, 0 Failed (100% Pass)
+```
+
+### 9.3. Bảy kịch bản Demo thực tế
+
+Xem hướng dẫn chi tiết tại [docs/test-scenarios.md](./docs/test-scenarios.md):
+1. **Demo 1 — Đặt hàng thành công:** Đủ tồn kho $\rightarrow$ gRPC `ReserveStock` thành công $\rightarrow$ đơn hàng `Accepted`.
+2. **Demo 2 — Hết tồn kho:** Số lượng đặt vượt quá `AvailableQuantity` $\rightarrow$ đơn hàng `Rejected`, kho không bị trừ.
+3. **Demo 3 — Chống bán vượt tồn đồng thời:** Nhiều request mua cùng lúc 1 sản phẩm $\rightarrow$ khóa đồng bộ ngăn âm kho.
+4. **Demo 4 — Chịu lỗi khi tắt `inventory-service`:** `OrderService` bắt lỗi gRPC timeout và trả về đơn `Rejected` an toàn, không crash.
+5. **Demo 5 — Tra cứu đơn hàng:** Xem danh sách đơn và chi tiết từng `OrderItem`.
+6. **Demo 6 — Quản trị kho:** Thực hiện nhập hàng (`Stock In`) và điều chỉnh tồn kho (`Adjust Stock`).
+7. **Demo 7 — Idempotency:** Gửi trùng lặp request với cùng `IdempotencyKey` $\rightarrow$ không trừ kho hai lần.
+
+---
+
+<div align="center">
+  <sub>Đề tài số 13 — Học phần Phát triển ứng dụng phân tán • Mã nguồn xây dựng với C#, .NET 10, gRPC, PostgreSQL 16 & React 18</sub>
+</div>

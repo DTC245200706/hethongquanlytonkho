@@ -65,14 +65,13 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <StatCard title="Tổng sản phẩm" value={products.length} icon={<Package size={20} />} color="bg-indigo-500" />
-        <StatCard title="Tổng tồn kho" value={totalStock.toLocaleString('vi-VN')} icon={<Warehouse size={20} />} color="bg-blue-500" />
-        <StatCard title="Sắp hết hàng" value={lowStock} icon={<AlertTriangle size={20} />} color="bg-yellow-500" />
-        <StatCard title="Tổng đơn hàng" value={orders.length} icon={<ShoppingCart size={20} />} color="bg-purple-500" />
-        <StatCard title="Đơn Accepted" value={accepted} icon={<CheckCircle size={20} />} color="bg-green-500" />
-        <StatCard title="Đơn Rejected" value={rejected} icon={<XCircle size={20} />} color="bg-red-500" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <StatCard title="Tổng sản phẩm" value={products.length} icon={<Package size={20} />} color="bg-[#7467f2]" />
+        <StatCard title="Tổng tồn kho" value={totalStock.toLocaleString('vi-VN')} icon={<Warehouse size={20} />} color="bg-[#4c83f2]" />
+        <StatCard title="Sắp hết hàng" value={lowStock} icon={<AlertTriangle size={20} />} color="bg-[#f2b84b]" />
+        <StatCard title="Tổng đơn hàng" value={orders.length} icon={<ShoppingCart size={20} />} color="bg-[#9b70ed]" />
+        <StatCard title="Đơn Accepted" value={accepted} icon={<CheckCircle size={20} />} color="bg-[#36b78a]" />
+        <StatCard title="Đơn Rejected" value={rejected} icon={<XCircle size={20} />} color="bg-[#ef6a73]" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
