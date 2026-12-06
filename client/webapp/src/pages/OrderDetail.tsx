@@ -29,78 +29,78 @@ export default function OrderDetail() {
   }, [id]);
 
   if (loading) return <LoadingSpinner />;
-  if (!order) return <p className="text-center text-gray-500 mt-10">Không tìm thấy đơn hàng</p>;
+  if (!order) return <p className="text-center m3-body-medium text-on-surface-variant mt-10">Không tìm thấy đơn hàng</p>;
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <button
         onClick={() => navigate('/orders')}
-        className="flex items-center gap-2 text-sm text-indigo-600 hover:underline"
+        className="flex items-center gap-2 m3-label-large text-primary hover:underline"
       >
         <ArrowLeft size={15} /> Quay lại
       </button>
 
       {order.status === 'Rejected' && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-700">
+        <div className="p-4 bg-error-container rounded-xl flex items-start gap-3 text-on-error-container">
           <AlertCircle size={18} className="mt-0.5 flex-shrink-0" />
           <p className="text-sm font-medium">Đơn hàng bị từ chối do không đủ tồn kho</p>
         </div>
       )}
 
       {/* Order Info */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-surface rounded-2xl shadow-m3-1 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-800">{order.orderCode}</h2>
+          <h2 className="m3-title-large text-on-surface">{order.orderCode}</h2>
           <Badge status={order.status} />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <p className="text-gray-500">Khách hàng</p>
-            <p className="font-medium text-gray-800">{order.customerName}</p>
+            <p className="m3-body-small text-on-surface-variant">Khách hàng</p>
+            <p className="m3-body-medium text-on-surface">{order.customerName}</p>
           </div>
           <div>
-            <p className="text-gray-500">Email</p>
-            <p className="font-medium text-gray-800">{order.customerEmail}</p>
+            <p className="m3-body-small text-on-surface-variant">Email</p>
+            <p className="m3-body-medium text-on-surface">{order.customerEmail}</p>
           </div>
           <div>
-            <p className="text-gray-500">Ngày tạo</p>
-            <p className="font-medium text-gray-800">{formatDate(order.createdAt)}</p>
+            <p className="m3-body-small text-on-surface-variant">Ngày tạo</p>
+            <p className="m3-body-medium text-on-surface">{formatDate(order.createdAt)}</p>
           </div>
           <div>
-            <p className="text-gray-500">Cập nhật lần cuối</p>
-            <p className="font-medium text-gray-800">{formatDate(order.updatedAt)}</p>
+            <p className="m3-body-small text-on-surface-variant">Cập nhật lần cuối</p>
+            <p className="m3-body-medium text-on-surface">{formatDate(order.updatedAt)}</p>
           </div>
         </div>
       </div>
 
       {/* Items */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100">
-          <h3 className="font-semibold text-gray-700">Danh sách sản phẩm</h3>
+      <div className="bg-surface rounded-2xl shadow-m3-1 overflow-hidden">
+        <div className="px-6 py-4 border-b border-outline-variant/50">
+          <h3 className="m3-title-medium text-on-surface">Danh sách sản phẩm</h3>
         </div>
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50">
+        <table className="w-full">
+          <thead className="bg-surface-variant/50">
             <tr>
-              <th className="px-6 py-3 text-left font-medium text-gray-600">Sản phẩm</th>
-              <th className="px-4 py-3 text-right font-medium text-gray-600">Đơn giá</th>
-              <th className="px-4 py-3 text-right font-medium text-gray-600">Số lượng</th>
-              <th className="px-4 py-3 text-right font-medium text-gray-600">Thành tiền</th>
+              <th className="m3-label-large px-6 py-4 text-left text-on-surface-variant">Sản phẩm</th>
+              <th className="m3-label-large px-4 py-4 text-right text-on-surface-variant">Đơn giá</th>
+              <th className="m3-label-large px-4 py-4 text-right text-on-surface-variant">Số lượng</th>
+              <th className="m3-label-large px-4 py-4 text-right text-on-surface-variant">Thành tiền</th>
             </tr>
           </thead>
           <tbody>
             {items.map((item) => (
-              <tr key={item.orderItemId} className="border-t border-gray-50 hover:bg-gray-50">
-                <td className="px-6 py-3 text-gray-800">{item.productName}</td>
-                <td className="px-4 py-3 text-right text-gray-600">{formatVND(item.unitPrice)}</td>
-                <td className="px-4 py-3 text-right text-gray-600">{item.quantity}</td>
-                <td className="px-4 py-3 text-right font-medium text-gray-800">{formatVND(item.subtotal)}</td>
+              <tr key={item.orderItemId} className="border-t border-outline-variant/30 hover:bg-surface-variant/30">
+                <td className="m3-body-medium px-6 py-4 text-on-surface">{item.productName}</td>
+                <td className="m3-body-medium px-4 py-4 text-right text-on-surface-variant">{formatVND(item.unitPrice)}</td>
+                <td className="m3-body-medium px-4 py-4 text-right text-on-surface-variant">{item.quantity}</td>
+                <td className="m3-body-medium px-4 py-4 text-right font-medium text-on-surface">{formatVND(item.subtotal)}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot className="border-t-2 border-gray-100 bg-gray-50">
+          <tfoot className="border-t-2 border-outline-variant/50 bg-surface-variant/50">
             <tr>
-              <td colSpan={3} className="px-6 py-3 text-right font-semibold text-gray-700">Tổng cộng</td>
-              <td className="px-4 py-3 text-right font-bold text-indigo-700 text-base">{formatVND(order.totalAmount)}</td>
+              <td colSpan={3} className="m3-title-small px-6 py-4 text-right text-on-surface-variant">Tổng cộng</td>
+              <td className="m3-title-medium px-4 py-4 text-right text-primary">{formatVND(order.totalAmount)}</td>
             </tr>
           </tfoot>
         </table>

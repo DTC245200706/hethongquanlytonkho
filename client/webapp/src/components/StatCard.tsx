@@ -6,16 +6,16 @@ interface StatCardProps {
   subtitle?: string;
 }
 
-export default function StatCard({ title, value, icon, color = 'bg-indigo-500', subtitle }: StatCardProps) {
+export default function StatCard({ title, value, icon, color = 'bg-primary-container text-primary', subtitle }: StatCardProps) {
   return (
-    <div className="group flex min-h-[118px] items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_4px_18px_rgba(30,41,59,.035)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(30,41,59,.08)]">
-      <div className={`${color} flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-white shadow-sm`}>
+    <div className="group flex min-h-[120px] items-start gap-5 rounded-2xl bg-surface p-5 shadow-m3-1 transition-all hover:shadow-m3-2">
+      <div className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full ${color}`}>
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-slate-400">{title}</p>
-        <p className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#172033]">{value}</p>
-        {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+        <p className="m3-label-medium text-on-surface-variant">{title}</p>
+        <p className="mt-1 text-[28px] font-bold leading-tight tracking-tight text-on-surface">{value}</p>
+        {subtitle && <p className="m3-body-small text-on-surface-variant mt-1">{subtitle}</p>}
       </div>
     </div>
   );

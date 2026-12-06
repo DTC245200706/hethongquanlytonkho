@@ -48,7 +48,7 @@ export default function Orders() {
       key: 'actions', header: 'Hành động', render: (o: Order) => (
         <Link
           to={`/orders/${o.orderId}`}
-          className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 w-fit"
+          className="flex items-center gap-1.5 px-3 py-1.5 m3-label-small bg-primary-container text-on-primary-container rounded-full hover:shadow-m3-1 transition-all w-fit"
         >
           <Eye size={13} /> Chi tiết
         </Link>
@@ -66,13 +66,13 @@ export default function Orders() {
             placeholder="Tìm theo mã đơn hoặc tên khách..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="w-full pl-9 pr-3 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as OrderStatus | 'All')}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white"
+          className="px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
         >
           {STATUS_OPTIONS.map((s) => (
             <option key={s} value={s}>{s === 'All' ? 'Tất cả trạng thái' : s}</option>
@@ -80,13 +80,13 @@ export default function Orders() {
         </select>
         <Link
           to="/orders/create"
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-surface text-sm font-medium rounded-full hover:shadow-m3-1 transition-all whitespace-nowrap"
         >
           <Plus size={16} /> Tạo đơn hàng
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100">
+      <div className="bg-surface rounded-2xl shadow-m3-1 overflow-hidden">
         {loading ? (
           <LoadingSpinner />
         ) : (

@@ -127,10 +127,10 @@ export default function Products() {
       header: 'Hành động',
       render: (p: Product) => (
         <div className="flex gap-2">
-          <button onClick={() => openEdit(p)} className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded">
+          <button onClick={() => openEdit(p)} className="p-2 text-primary rounded-full hover:bg-primary-container transition-colors">
             <Pencil size={15} />
           </button>
-          <button onClick={() => openDelete(p)} className="p-1.5 text-red-500 hover:bg-red-50 rounded">
+          <button onClick={() => openDelete(p)} className="p-2 text-error rounded-full hover:bg-error-container transition-colors">
             <Trash2 size={15} />
           </button>
         </div>
@@ -148,18 +148,18 @@ export default function Products() {
             placeholder="Tìm theo tên hoặc mã sản phẩm..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="w-full pl-9 pr-3 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
           />
         </div>
         <button
           onClick={() => { setForm(emptyForm()); setShowCreate(true); }}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-surface text-sm font-medium rounded-full hover:shadow-m3-1 transition-all"
         >
           <Plus size={16} /> Thêm sản phẩm
         </button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100">
+      <div className="bg-surface rounded-2xl shadow-m3-1 overflow-hidden">
         {loading ? (
           <LoadingSpinner />
         ) : (
@@ -177,8 +177,8 @@ export default function Products() {
       <Modal open={showCreate} title="Thêm sản phẩm mới" onClose={() => setShowCreate(false)}>
         <ProductForm form={form} setForm={setForm} isCreate />
         <div className="flex justify-end gap-3 mt-5">
-          <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Hủy</button>
-          <button onClick={handleCreate} disabled={submitting} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">
+          <button onClick={() => setShowCreate(false)} className="m3-label-large px-5 py-2.5 text-on-surface-variant rounded-full hover:bg-surface-variant transition-colors">Hủy</button>
+          <button onClick={handleCreate} disabled={submitting} className="m3-label-large px-5 py-2.5 bg-primary text-on-surface rounded-full hover:shadow-m3-1 disabled:opacity-60 transition-all">
             {submitting ? 'Đang lưu...' : 'Thêm sản phẩm'}
           </button>
         </div>
@@ -188,8 +188,8 @@ export default function Products() {
       <Modal open={showEdit} title="Chỉnh sửa sản phẩm" onClose={() => setShowEdit(false)}>
         <ProductForm form={form} setForm={setForm} isCreate={false} />
         <div className="flex justify-end gap-3 mt-5">
-          <button onClick={() => setShowEdit(false)} className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Hủy</button>
-          <button onClick={handleEdit} disabled={submitting} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">
+          <button onClick={() => setShowEdit(false)} className="m3-label-large px-5 py-2.5 text-on-surface-variant rounded-full hover:bg-surface-variant transition-colors">Hủy</button>
+          <button onClick={handleEdit} disabled={submitting} className="m3-label-large px-5 py-2.5 bg-primary text-on-surface rounded-full hover:shadow-m3-1 disabled:opacity-60 transition-all">
             {submitting ? 'Đang lưu...' : 'Lưu thay đổi'}
           </button>
         </div>
@@ -197,12 +197,12 @@ export default function Products() {
 
       {/* Delete Modal */}
       <Modal open={showDelete} title="Xác nhận xóa" onClose={() => setShowDelete(false)} size="sm">
-        <p className="text-sm text-gray-600 mb-4">
+        <p className="m3-body-medium text-on-surface-variant mb-5">
           Bạn có chắc muốn xóa sản phẩm <strong>{selected?.productName}</strong>? Hành động này không thể hoàn tác.
         </p>
         <div className="flex justify-end gap-3">
-          <button onClick={() => setShowDelete(false)} className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Hủy</button>
-          <button onClick={handleDelete} disabled={submitting} className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-60">
+          <button onClick={() => setShowDelete(false)} className="m3-label-large px-5 py-2.5 text-on-surface-variant rounded-full hover:bg-surface-variant transition-colors">Hủy</button>
+          <button onClick={handleDelete} disabled={submitting} className="m3-label-large px-5 py-2.5 bg-error text-on-error rounded-full hover:shadow-m3-1 disabled:opacity-60 transition-all">
             {submitting ? 'Đang xóa...' : 'Xóa'}
           </button>
         </div>
@@ -222,8 +222,8 @@ function ProductForm({
 }) {
   const field = (label: string, key: keyof CreateProductRequest, type = 'text', required = false) => (
     <div className="mb-4">
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        {label} {required && <span className="text-red-500">*</span>}
+      <label className="block m3-body-medium text-on-surface mb-1.5">
+        {label} {required && <span className="text-error">*</span>}
       </label>
       <input
         type={type}
@@ -231,7 +231,7 @@ function ProductForm({
         onChange={(e) =>
           setForm({ ...form, [key]: type === 'number' ? Number(e.target.value) : e.target.value })
         }
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+        className="w-full px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
         disabled={key === 'productCode' && !isCreate}
       />
     </div>
@@ -247,7 +247,7 @@ function ProductForm({
           value={form.description || ''}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
           rows={2}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="w-full px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
         />
       </div>
       {field('Đơn giá (VND)', 'unitPrice', 'number', true)}

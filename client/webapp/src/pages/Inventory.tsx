@@ -163,10 +163,10 @@ export default function Inventory() {
     {
       key: 'actions', header: 'Hành động', render: (i: InventoryItem) => (
         <div className="flex gap-2">
-          <button onClick={() => openStockIn(i)} className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100">
+          <button onClick={() => openStockIn(i)} className="flex items-center gap-1 px-3 py-1.5 m3-label-small bg-primary-container text-on-primary-container rounded-full hover:shadow-m3-1 transition-all">
             <ArrowDownToLine size={13} /> Nhập hàng
           </button>
-          <button onClick={() => openAdjust(i)} className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+          <button onClick={() => openAdjust(i)} className="flex items-center gap-1 px-3 py-1.5 m3-label-small bg-surface-variant text-on-surface-variant rounded-full hover:shadow-m3-1 transition-all">
             <SlidersHorizontal size={13} /> Điều chỉnh
           </button>
         </div>
@@ -178,7 +178,7 @@ export default function Inventory() {
     {
       key: 'createdAt',
       header: 'Thời gian',
-      render: (transaction: StockTransaction) => <span className="whitespace-nowrap text-slate-500">{formatDate(transaction.createdAt)}</span>,
+      render: (transaction: StockTransaction) => <span className="whitespace-nowrap text-on-surface-variant">{formatDate(transaction.createdAt)}</span>,
     },
     {
       key: 'product',
@@ -187,8 +187,8 @@ export default function Inventory() {
         const product = inventoryByProductId.get(transaction.productId);
         return (
           <div>
-            <p className="font-semibold text-slate-700">{product?.productName ?? 'Sản phẩm không còn tồn tại'}</p>
-            {product && <p className="mt-0.5 text-xs text-slate-400">{product.productCode}</p>}
+            <p className="m3-body-medium text-on-surface">{product?.productName ?? 'Sản phẩm không còn tồn tại'}</p>
+            {product && <p className="m3-body-small text-on-surface-variant mt-0.5">{product.productCode}</p>}
           </div>
         );
       },
@@ -199,7 +199,7 @@ export default function Inventory() {
       render: (transaction: StockTransaction) => {
         const kind = getTransactionKind(transaction.transactionType);
         const label = kind === 'Unknown' ? 'Khác' : transactionLabels[kind];
-        return <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{label}</span>;
+        return <span className="rounded-full bg-surface-variant px-3 py-1 m3-label-small text-on-surface-variant">{label}</span>;
       },
     },
     {
@@ -211,14 +211,14 @@ export default function Inventory() {
         const sign = kind === 'StockIn' || kind === 'Release' || (kind === 'Adjust' && transaction.quantity > 0)
           ? '+'
           : kind === 'Reserve' || kind === 'Deduct' || (kind === 'Adjust' && transaction.quantity < 0) ? '−' : '';
-        const color = sign === '+' ? 'text-emerald-600' : sign === '−' ? 'text-rose-600' : 'text-slate-600';
+        const color = sign === '+' ? 'text-[#2e7d32]' : sign === '−' ? 'text-[#c62828]' : 'text-on-surface-variant';
         return <span className={`font-bold tabular-nums ${color}`}>{sign}{quantity.toLocaleString('vi-VN')}</span>;
       },
     },
     {
       key: 'note',
       header: 'Ghi chú',
-      render: (transaction: StockTransaction) => <span className="text-slate-500">{transaction.note || '—'}</span>,
+      render: (transaction: StockTransaction) => <span className="text-on-surface-variant">{transaction.note || '—'}</span>,
     },
   ];
 
@@ -226,20 +226,20 @@ export default function Inventory() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-slate-400">Tổng quan vận hành</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#172033]">Quản lý tồn kho</h2>
-          <p className="mt-1 text-sm text-slate-500">Theo dõi số lượng, tình trạng hàng và lịch sử nhập xuất.</p>
+          <p className="m3-label-medium text-on-surface-variant">Tổng quan vận hành</p>
+          <h2 className="m3-headline-small text-on-surface mt-1">Quản lý tồn kho</h2>
+          <p className="m3-body-medium text-on-surface-variant mt-1">Theo dõi số lượng, tình trạng hàng và lịch sử nhập xuất.</p>
         </div>
-        <div className="inline-flex w-fit rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <div className="inline-flex w-fit rounded-full bg-surface-variant p-1">
           <button
             onClick={() => setActiveTab('inventory')}
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${activeTab === 'inventory' ? 'bg-[#7467f2] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${activeTab === 'inventory' ? 'bg-surface text-on-surface shadow-m3-1' : 'text-on-surface-variant hover:bg-surface-variant'}`}
           >
             <Warehouse size={16} /> Tồn kho
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${activeTab === 'history' ? 'bg-[#7467f2] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${activeTab === 'history' ? 'bg-surface text-on-surface shadow-m3-1' : 'text-on-surface-variant hover:bg-surface-variant'}`}
           >
             <History size={16} /> Lịch sử
           </button>
@@ -247,18 +247,18 @@ export default function Inventory() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <SummaryCard icon={<Boxes size={19} />} label="Sản phẩm trong kho" value={inventory.length} color="text-violet-600 bg-violet-50" onClick={() => { setStockFilter('all'); setActiveTab('inventory'); }} />
-        <SummaryCard icon={<PackageCheck size={19} />} label="Tổng số lượng" value={totalQuantity.toLocaleString('vi-VN')} color="text-blue-600 bg-blue-50" onClick={() => { setStockFilter('all'); setActiveTab('inventory'); }} />
-        <SummaryCard icon={<AlertTriangle size={19} />} label="Sắp hết hàng" value={lowStock.length} color="text-amber-600 bg-amber-50" onClick={() => { setStockFilter('low'); setActiveTab('inventory'); }} />
-        <SummaryCard icon={<PackageX size={19} />} label="Đã hết hàng" value={outOfStock.length} color="text-rose-600 bg-rose-50" onClick={() => { setStockFilter('out'); setActiveTab('inventory'); }} />
+        <SummaryCard icon={<Boxes size={19} />} label="Sản phẩm trong kho" value={inventory.length} color="text-primary bg-primary-container" onClick={() => { setStockFilter('all'); setActiveTab('inventory'); }} />
+        <SummaryCard icon={<PackageCheck size={19} />} label="Tổng số lượng" value={totalQuantity.toLocaleString('vi-VN')} color="text-[#0369a1] bg-[#e0f2fe]" onClick={() => { setStockFilter('all'); setActiveTab('inventory'); }} />
+        <SummaryCard icon={<AlertTriangle size={19} />} label="Sắp hết hàng" value={lowStock.length} color="text-[#e65100] bg-[#fff3e0]" onClick={() => { setStockFilter('low'); setActiveTab('inventory'); }} />
+        <SummaryCard icon={<PackageX size={19} />} label="Đã hết hàng" value={outOfStock.length} color="text-error bg-error-container" onClick={() => { setStockFilter('out'); setActiveTab('inventory'); }} />
       </div>
 
       {outOfStock.length > 0 && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-700">
+        <div className="flex items-start gap-3 rounded-2xl bg-error-container p-4 text-on-error-container">
           <AlertTriangle size={18} className="mt-0.5 flex-shrink-0" />
           <div>
-            <p className="text-sm font-semibold">Cảnh báo hết hàng</p>
-            <p className="mt-0.5 text-xs">
+            <p className="m3-label-large text-on-error-container">Cảnh báo hết hàng</p>
+            <p className="m3-body-small text-on-error-container mt-0.5">
               {outOfStock.length} sản phẩm đã hết hàng:{' '}
               {outOfStock.map((i) => i.productName).join(', ')}
             </p>
@@ -266,21 +266,21 @@ export default function Inventory() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_18px_rgba(30,41,59,.035)]">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <section className="overflow-hidden rounded-2xl bg-surface shadow-m3-1">
+        <div className="flex flex-col gap-3 border-b border-outline-variant/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <h3 className="font-bold text-slate-800">{activeTab === 'inventory' ? 'Danh sách mặt hàng' : 'Lịch sử giao dịch kho'}</h3>
-            <p className="mt-1 text-xs text-slate-400">{activeTab === 'inventory' ? `${filteredInventory.length} / ${inventory.length} mặt hàng` : 'Tối đa 100 giao dịch gần nhất'}</p>
+            <h3 className="m3-title-medium text-on-surface">{activeTab === 'inventory' ? 'Danh sách mặt hàng' : 'Lịch sử giao dịch kho'}</h3>
+            <p className="m3-body-small text-on-surface-variant mt-1">{activeTab === 'inventory' ? `${filteredInventory.length} / ${inventory.length} mặt hàng` : 'Tối đa 100 giao dịch gần nhất'}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative min-w-0 sm:w-64">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
               <input
                 type="search"
                 placeholder={activeTab === 'inventory' ? 'Tìm mã hoặc tên sản phẩm...' : 'Tìm sản phẩm hoặc ghi chú...'}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-[#9b92ff] focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                className="w-full rounded-xl border border-outline-variant bg-surface-variant py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
               />
             </div>
             {activeTab === 'inventory' ? (
@@ -288,7 +288,7 @@ export default function Inventory() {
                 aria-label="Lọc trạng thái tồn kho"
                 value={stockFilter}
                 onChange={(event) => setStockFilter(event.target.value as 'all' | 'low' | 'out')}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 outline-none focus:border-[#9b92ff] focus:ring-4 focus:ring-indigo-100"
+                className="rounded-xl border border-outline-variant bg-surface px-4 py-2.5 text-sm text-on-surface-variant outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
               >
                 <option value="all">Tất cả trạng thái</option>
                 <option value="low">Sắp hết hàng</option>
@@ -299,7 +299,7 @@ export default function Inventory() {
                 aria-label="Lọc loại giao dịch"
                 value={transactionFilter}
                 onChange={(event) => setTransactionFilter(event.target.value as 'all' | StockTransactionKind)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 outline-none focus:border-[#9b92ff] focus:ring-4 focus:ring-indigo-100"
+                className="rounded-xl border border-outline-variant bg-surface px-4 py-2.5 text-sm text-on-surface-variant outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
               >
                 <option value="all">Tất cả giao dịch</option>
                 {transactionKinds.map((kind) => <option key={kind} value={kind}>{transactionLabels[kind]}</option>)}
@@ -333,18 +333,18 @@ export default function Inventory() {
       {/* Stock In Modal */}
       <Modal open={showStockIn} title={`Nhập hàng: ${selected?.productName}`} onClose={() => setShowStockIn(false)} size="sm">
         <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Số lượng nhập <span className="text-red-500">*</span></label>
+          <label className="block m3-body-medium text-on-surface mb-1.5">Số lượng nhập <span className="text-error">*</span></label>
           <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+            className="w-full px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
         </div>
         <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Ghi chú</label>
+          <label className="block m3-body-medium text-on-surface mb-1.5">Ghi chú</label>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+            className="w-full px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
         </div>
         <div className="flex justify-end gap-3">
-          <button onClick={() => setShowStockIn(false)} className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Hủy</button>
-          <button onClick={handleStockIn} disabled={submitting} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">
+          <button onClick={() => setShowStockIn(false)} className="m3-label-large px-5 py-2.5 text-on-surface-variant rounded-full hover:bg-surface-variant transition-colors">Hủy</button>
+          <button onClick={handleStockIn} disabled={submitting} className="m3-label-large px-5 py-2.5 bg-primary text-on-surface rounded-full hover:shadow-m3-1 disabled:opacity-60 transition-all">
             {submitting ? 'Đang lưu...' : 'Xác nhận nhập'}
           </button>
         </div>
@@ -352,20 +352,20 @@ export default function Inventory() {
 
       {/* Adjust Modal */}
       <Modal open={showAdjust} title={`Điều chỉnh tồn kho: ${selected?.productName}`} onClose={() => setShowAdjust(false)} size="sm">
-        <p className="text-xs text-gray-500 mb-3">Tồn kho hiện tại: <strong>{selected?.quantityInStock}</strong></p>
+        <p className="m3-body-small text-on-surface-variant mb-3">Tồn kho hiện tại: <strong className="text-on-surface">{selected?.quantityInStock}</strong></p>
         <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Số lượng mới <span className="text-red-500">*</span></label>
+          <label className="block m3-body-medium text-on-surface mb-1.5">Số lượng mới <span className="text-error">*</span></label>
           <input type="number" min={0} value={newQty} onChange={(e) => setNewQty(Number(e.target.value))}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+            className="w-full px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
         </div>
         <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Ghi chú</label>
+          <label className="block m3-body-medium text-on-surface mb-1.5">Ghi chú</label>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+            className="w-full px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
         </div>
         <div className="flex justify-end gap-3">
-          <button onClick={() => setShowAdjust(false)} className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Hủy</button>
-          <button onClick={handleAdjust} disabled={submitting} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">
+          <button onClick={() => setShowAdjust(false)} className="m3-label-large px-5 py-2.5 text-on-surface-variant rounded-full hover:bg-surface-variant transition-colors">Hủy</button>
+          <button onClick={handleAdjust} disabled={submitting} className="m3-label-large px-5 py-2.5 bg-primary text-on-surface rounded-full hover:shadow-m3-1 disabled:opacity-60 transition-all">
             {submitting ? 'Đang lưu...' : 'Xác nhận điều chỉnh'}
           </button>
         </div>
@@ -391,12 +391,12 @@ function SummaryCard({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-[0_4px_18px_rgba(30,41,59,.035)] transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
+      className="flex min-w-0 items-center gap-3 rounded-2xl bg-surface p-4 text-left shadow-m3-1 transition-all hover:shadow-m3-2"
     >
-      <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${color}`}>{icon}</span>
+      <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${color}`}>{icon}</span>
       <span className="min-w-0">
-        <span className="block truncate text-xs font-semibold text-slate-400">{label}</span>
-        <span className="mt-1 block text-xl font-bold tracking-tight text-slate-800">{value}</span>
+        <span className="block truncate m3-label-medium text-on-surface-variant">{label}</span>
+        <span className="mt-1 block m3-title-large text-on-surface">{value}</span>
       </span>
     </button>
   );

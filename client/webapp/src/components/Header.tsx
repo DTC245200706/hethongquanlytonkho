@@ -24,25 +24,25 @@ export default function Header({ onMenuClick }: HeaderProps) {
   const title = getTitle(location.pathname);
 
   return (
-    <header className="sticky top-0 z-10 flex h-[76px] items-center gap-4 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl md:px-7 lg:px-9">
+    <header className="sticky top-0 z-10 flex h-[72px] items-center gap-4 bg-surface px-4 shadow-[0_1px_3px_rgba(0,0,0,0.12)] md:px-6 lg:px-8">
       <button
         onClick={onMenuClick}
         aria-label="Mở menu"
-        className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 md:hidden"
+        className="rounded-full p-2 text-on-surface-variant hover:bg-surface-variant md:hidden"
       >
         <Menu size={22} />
       </button>
-      <h1 className="text-[20px] font-bold tracking-tight text-[#172033]">{title}</h1>
+      <h1 className="m3-title-large text-on-surface">{title}</h1>
       <div className="ml-auto flex items-center gap-3">
-        <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-400 sm:flex">
-          <Search size={16} />
-          <span className="w-32 text-xs lg:w-44">Tìm kiếm nhanh...</span>
+        <div className="hidden items-center gap-2 rounded-full bg-surface-variant px-4 py-2 text-on-surface-variant sm:flex">
+          <Search size={18} />
+          <span className="m3-body-small w-32 lg:w-44">Tìm kiếm nhanh...</span>
         </div>
-        <button aria-label="Thông báo" className="relative rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50">
-          <Bell size={18} />
-          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#7467f2] ring-2 ring-white" />
+        <button aria-label="Thông báo" className="relative rounded-full p-2.5 text-on-surface-variant hover:bg-surface-variant">
+          <Bell size={20} />
+          <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-surface" />
         </button>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eef0ff] text-sm font-bold text-[#5b50d6]">AD</div>
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-sm font-medium text-on-primary-container">AD</div>
       </div>
     </header>
   );
