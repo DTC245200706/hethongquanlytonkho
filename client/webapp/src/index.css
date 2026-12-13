@@ -2,83 +2,169 @@
 @tailwind components;
 @tailwind utilities;
 
-/* M3 Design Tokens */
-:root {
-  --md-sys-color-primary: #6750A4;
-  --md-sys-color-on-primary: #FFFFFF;
-  --md-sys-color-primary-container: #EADDFF;
-  --md-sys-color-on-primary-container: #21005D;
-  --md-sys-color-secondary: #625B71;
-  --md-sys-color-on-secondary: #FFFFFF;
-  --md-sys-color-secondary-container: #E8DEF8;
-  --md-sys-color-on-secondary-container: #1D192B;
-  --md-sys-color-tertiary: #7D5260;
-  --md-sys-color-on-tertiary: #FFFFFF;
-  --md-sys-color-tertiary-container: #FFD8E4;
-  --md-sys-color-on-tertiary-container: #31111D;
-  --md-sys-color-error: #B3261E;
-  --md-sys-color-on-error: #FFFFFF;
-  --md-sys-color-error-container: #F9DEDC;
-  --md-sys-color-on-error-container: #410E0B;
-  --md-sys-color-background: #FFFBFE;
-  --md-sys-color-on-background: #1C1B1F;
-  --md-sys-color-surface: #FFFBFE;
-  --md-sys-color-on-surface: #1C1B1F;
-  --md-sys-color-surface-variant: #E7E0EC;
-  --md-sys-color-on-surface-variant: #49454F;
-  --md-sys-color-outline: #79747E;
-  --md-sys-color-outline-variant: #CAC4D0;
-  --md-sys-color-shadow: #000000;
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-on-surface antialiased;
+    min-width: 320px;
+    text-rendering: optimizeLegibility;
+  }
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  ::selection {
+    @apply bg-primary-200 text-primary-900;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-primary;
+  }
+
+  :disabled {
+    @apply cursor-not-allowed;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-outline-variant;
+    border-radius: 9999px;
+  }
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  color: var(--md-sys-color-on-background);
-  background-color: var(--md-sys-color-background);
+@layer components {
+  /* Typography shared by the existing forms, tables and dialogs. */
+  .m3-headline-small { @apply text-2xl font-bold tracking-tight; }
+  .m3-title-large { @apply text-xl font-bold tracking-tight; }
+  .m3-title-medium { @apply text-lg font-semibold tracking-tight; }
+  .m3-title-small { @apply text-sm font-semibold; }
+  .m3-body-medium { @apply text-sm leading-5; }
+  .m3-body-small { @apply text-xs leading-[1.125rem]; }
+  .m3-label-large { @apply text-sm font-semibold; }
+  .m3-label-medium { @apply text-[13px] font-medium leading-5; }
+  .m3-label-small { @apply text-xs font-semibold leading-[18px] whitespace-nowrap; }
 }
 
-* {
-  box-sizing: border-box;
+/* Adapt shared controls without changing the utility classes on each page. */
+.soft-button,
+main :is(a, button).bg-primary,
+main button.bg-error {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl
+    bg-primary-600 bg-gradient-to-br from-primary-500 to-primary-700 px-5
+    text-sm font-semibold text-white shadow-accent transition;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+main button.bg-error {
+  @apply from-rose-600 to-error;
 }
 
-::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background: var(--md-sys-color-outline-variant);
+.soft-icon,
+main button.rounded-full:not(.bg-primary, .bg-error, .shadow-m3-1),
+main a.bg-primary-container {
+  @apply inline-flex items-center justify-center rounded-xl bg-background shadow-control transition;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.soft-icon {
+  @apply h-11 w-11 shrink-0 text-on-surface-variant;
+  border-radius: 50%;
 }
 
-/* M3 Typography */
-.m3-display-large { font-size: 57px; line-height: 64px; font-weight: 400; letter-spacing: -0.25px; }
-.m3-display-medium { font-size: 45px; line-height: 52px; font-weight: 400; }
-.m3-display-small { font-size: 36px; line-height: 44px; font-weight: 400; }
-.m3-headline-large { font-size: 32px; line-height: 40px; font-weight: 400; }
-.m3-headline-medium { font-size: 28px; line-height: 36px; font-weight: 400; }
-.m3-headline-small { font-size: 24px; line-height: 32px; font-weight: 400; }
-.m3-title-large { font-size: 22px; line-height: 28px; font-weight: 400; }
-.m3-title-medium { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0.15px; }
-.m3-title-small { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
-.m3-body-large { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0.5px; }
-.m3-body-medium { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0.25px; }
-.m3-body-small { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.4px; }
-.m3-label-large { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
-.m3-label-medium { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
-.m3-label-small { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+.soft-icon:hover,
+main :is(a, button).rounded-full:not(.bg-primary, .bg-error):hover {
+  @apply bg-primary-100 text-primary-800;
+}
 
-/* Transition helpers */
-.m3-elevation-1 { box-shadow: 0 1px 3px 1px rgba(0,0,0,0.15), 0 1px 2px 0 rgba(0,0,0,0.30); }
-.m3-elevation-2 { box-shadow: 0 2px 6px 2px rgba(0,0,0,0.15), 0 1px 2px 0 rgba(0,0,0,0.30); }
-.m3-elevation-3 { box-shadow: 0 4px 8px 3px rgba(0,0,0,0.15), 0 1px 3px 0 rgba(0,0,0,0.30); }
+.soft-button:hover,
+main button:is(.bg-primary, .bg-error):enabled:hover,
+main a.bg-primary:hover {
+  @apply brightness-105 shadow-accent;
+}
+
+.soft-icon:active,
+main :is(button:enabled, a).rounded-full:active {
+  @apply shadow-pressed;
+}
+
+.soft-button:active,
+main :is(button:enabled, a):is(.bg-primary, .bg-error):active {
+  @apply translate-y-px shadow-inner brightness-95;
+}
+
+/* Keep focus visible even on controls which formerly used a Tailwind ring. */
+main :is(input, textarea, select)[class] {
+  @apply min-w-0 rounded-xl border-transparent bg-background text-on-surface shadow-pressed
+    transition-colors placeholder:text-on-surface-variant disabled:opacity-60;
+}
+
+main :is(input, textarea, select)[class]:focus {
+  @apply border-primary bg-background outline-none ring-2 ring-primary/20 shadow-pressed;
+}
+
+.metric-link > div {
+  @apply h-full min-h-[108px] items-center gap-4;
+}
+
+.metric-link:active > div { @apply shadow-pressed; }
+.metric-link .m3-label-medium { @apply font-semibold; }
+
+@media (min-width: 1150px) and (max-width: 1279px) {
+  .metric-link > div { @apply gap-3 px-3; }
+}
+
+@media (max-width: 639px) {
+  .metric-link > div { @apply flex-col items-start gap-2 p-4; }
+  .metric-link > div > :first-child { @apply h-10 w-10; }
+  .metric-link p + p { @apply text-2xl; }
+}
+
+main label { @apply font-medium; }
+main .relative:has(> input) > svg { @apply pointer-events-none text-on-surface-variant; }
+main .rounded-full:has(> button) { @apply rounded-2xl shadow-pressed; }
+main .rounded-full > button { @apply inline-flex items-center rounded-xl whitespace-nowrap; }
+main .rounded-full > button.bg-surface { @apply text-primary shadow-control; }
+main .rounded-full > button:not(.bg-surface) { @apply bg-transparent shadow-none; }
+
+main table { @apply text-sm tabular-nums; }
+main thead { @apply bg-surface-variant/60; }
+main th { @apply whitespace-nowrap; }
+main tbody tr:last-child { @apply border-b-0; }
+main tbody tr:hover { @apply bg-white/40; }
+main tbody td:first-child { @apply font-semibold; }
+main table :is(td, th)[class] { padding-inline: clamp(12px, 1vw, 20px); }
+main .overflow-x-auto td:first-child { @apply whitespace-nowrap; }
+main section table :is(td, th)[class] { @apply px-2.5 text-[13px]; }
+main section table tr > :first-child[class] { @apply pl-5; }
+main section table tr > :last-child[class] { @apply pr-5; }
+main td button { @apply min-h-8 min-w-8; }
+main td > div.flex { @apply gap-3; }
+main td.text-right { @apply whitespace-nowrap; }
+
+/* The cart and order detail use plain tables without DataTable's scroll wrapper. */
+main .shadow-m3-1:has(> table) { @apply overflow-x-auto; }
+@media (max-width: 850px) {
+  main .shadow-m3-1 > table { @apply block overflow-x-auto; }
+}
+main .shadow-m3-1 :is(h2, p) { overflow-wrap: anywhere; }
+main .shadow-m3-3 { @apply rounded-3xl; }
+main .shadow-m3-3 h2 { @apply mr-3 break-words; }
+main .shadow-m3-3 button { @apply shrink-0; }
+main .shadow-m3-3 button:has(> svg) { @apply h-9 w-9; }
+main .shadow-m3-3 .justify-end { @apply flex-wrap; }
+
+@media (max-width: 1023px) {
+  main :is(input, textarea)[class] { font-size: 16px; }
+  main .shadow-m3-1.p-6 { @apply p-4; }
+  main section > div:has(input) { @apply flex-wrap; }
+  main .grid > button.shadow-m3-1 { @apply flex-col items-start gap-2; }
+  main .grid > button.shadow-m3-1 .truncate { @apply whitespace-normal; }
+}
+
+#root > .h-screen { height: 100dvh; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
